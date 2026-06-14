@@ -1,0 +1,105 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Amiri:ital,wght@0,400;0,700;1,400&family=Space+Grotesk:wght@400;500;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Amiri", Georgia, Cambria, "Times New Roman", Times, serif;
+
+  --color-burgundy-50: #fcf2f4;
+  --color-burgundy-100: #f7e1e6;
+  --color-burgundy-200: #f0c2cd;
+  --color-burgundy-300: #e39ca9;
+  --color-burgundy-400: #d36e81;
+  --color-burgundy-500: #b32b43;
+  --color-burgundy-600: #8a1226;
+  --color-burgundy-700: #6b0818;
+  --color-burgundy-800: #540410;
+  --color-burgundy-900: #3f020a;
+  --color-burgundy-950: #280004;
+
+  --color-gold-50: #fffef9;
+  --color-gold-100: #fef9e8;
+  --color-gold-200: #fbefc3;
+  --color-gold-300: #f6e191;
+  --color-gold-400: #edd059;
+  --color-gold-500: #d4af37;
+  --color-gold-600: #b59124;
+  --color-gold-700: #8f6f16;
+  --color-gold-800: #694f0e;
+  --color-gold-900: #453306;
+  --color-gold-950: #2b1f02;
+
+  --color-charcoal-50: #f8f8f8;
+  --color-charcoal-100: #efefef;
+  --color-charcoal-200: #dcdcdc;
+  --color-charcoal-350: #a3a3a3;
+  --color-charcoal-400: #8e8e8e;
+  --color-charcoal-500: #5f5f5f;
+  --color-charcoal-600: #3f3f3f;
+  --color-charcoal-700: #2a2a2a;
+  --color-charcoal-800: #1b1b1b;
+  --color-charcoal-900: #111111;
+  --color-charcoal-950: #0a0a0a;
+}
+
+/* Custom animated transitions */
+.animate-in {
+  animation: fadeIn 0.15s ease-out forwards;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Base print styles */
+@media screen {
+  #print-cheque-area {
+    display: none !important;
+  }
+}
+
+@media print {
+  /* Set document margin to zero for perfect millimeter alignment */
+  @page {
+    size: landscape;
+    margin: 0 !important;
+  }
+
+  /* Hide normal browser screen wrapper contents */
+  body {
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    background-image: none !important;
+  }
+
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* Make sure printing area displays beautifully, centered on page */
+  #print-cheque-area {
+    display: block !important;
+    position: absolute !important;
+    left: var(--print-offset-x, 10mm) !important;
+    top: var(--print-offset-y, 15mm) !important; /* adjust spacing from top and margin dynamically */
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform-origin: top left;
+  }
+
+  /* Force font rendering styles suitable for physical ink printing */
+  #print-cheque-area div {
+    color: #000000 !important;
+    text-shadow: none !important;
+  }
+}

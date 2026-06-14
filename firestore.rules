@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net (default-deny catch-all)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Zero-Trust Helper Functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(currData) {
+      return isSignedIn() && currData.userId == request.auth.uid;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidTemplate(data) {
+      return data.keys().hasAll(['id', 'name', 'bankName', 'country', 'widthMm', 'heightMm', 'layout'])
+        && data.id is string && data.id.size() <= 128
+        && data.name is string && data.name.size() <= 150
+        && data.bankName is string && data.bankName.size() <= 150
+        && data.country is string && data.country.size() <= 100
+        && data.widthMm is number && data.widthMm >= 50 && data.widthMm <= 500
+        && data.heightMm is number && data.heightMm >= 30 && data.heightMm <= 300
+        && (data.backgroundImage == null || (data.backgroundImage is string && data.backgroundImage.size() <= 1048576))
+        && (data.userId == null || (data.userId is string && data.userId == request.auth.uid))
+        && data.layout is map;
+    }
+
+    function isValidRecord(data) {
+      return data.keys().hasAll(['id', 'templateId', 'templateName', 'date', 'beneficiary', 'amountNumber', 'amountWords', 'currency', 'ownerName', 'printedAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.templateId is string && data.templateId.size() <= 128
+        && data.templateName is string && data.templateName.size() <= 150
+        && data.date is string && data.date.size() <= 20
+        && data.beneficiary is string && data.beneficiary.size() <= 200
+        && data.amountNumber is number && data.amountNumber >= 0
+        && data.amountWords is string && data.amountWords.size() <= 1000
+        && data.currency is string && data.currency.size() <= 10
+        && data.ownerName is string && data.ownerName.size() <= 200
+        && data.userId is string && data.userId == request.auth.uid;
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'username', 'passwordHash', 'createdAt'])
+        && data.id is string && data.id.size() <= 128
+        && data.username is string && data.username.size() <= 100
+        && data.passwordHash is string && data.passwordHash.size() <= 100
+        && data.createdAt is string && data.createdAt.size() <= 100;
+    }
+
+    // Custom Scanned Templates
+    match /templates/{templateId} {
+      allow get: if true; // Built-in system models are public
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || resource.data.userId == null);
+      allow create: if isSignedIn() && isValidId(templateId) && isValidTemplate(request.resource.data);
+      allow update: if isSignedIn() && isValidId(templateId) && isOwner(resource.data) && isValidTemplate(request.resource.data)
+                    && request.resource.data.userId == resource.data.userId;
+      allow delete: if isSignedIn() && isValidId(templateId) && isOwner(resource.data);
+    }
+
+    // Historical Logs
+    match /printed_records/{recordId} {
+      allow get, list: if isSignedIn() && isOwner(resource.data);
+      allow create: if isSignedIn() && isValidId(recordId) && isValidRecord(request.resource.data);
+      allow update: if isSignedIn() && isValidId(recordId) && isOwner(resource.data) && isValidRecord(request.resource.data)
+                    && request.resource.data.userId == resource.data.userId;
+      allow delete: if isSignedIn() && isValidId(recordId) && isOwner(resource.data);
+    }
+
+    // Custom System Protected Accounts
+    match /app_system_users/{userId} {
+      allow read, list: if true; // login check is public
+      allow create, update: if isValidId(userId) && isValidUser(request.resource.data);
+      allow delete: if isValidId(userId);
+    }
+  }
+}

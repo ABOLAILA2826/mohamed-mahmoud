@@ -1,0 +1,70 @@
+{
+  "entities": {
+    "ChequeTemplate": {
+      "title": "ChequeTemplate",
+      "description": "Scanned bank cheque templates with positions mapping for direct printing",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the template" },
+        "name": { "type": "string", "description": "Display name of the cheque template" },
+        "bankName": { "type": "string", "description": "Bank associated with the template" },
+        "country": { "type": "string", "description": "Country of the bank" },
+        "backgroundImage": { "type": "string", "description": "Scanned background image as a URL or Base64 string" },
+        "widthMm": { "type": "number", "description": "Physical width in millimeters" },
+        "heightMm": { "type": "number", "description": "Physical height in millimeters" },
+        "isDefault": { "type": "boolean", "description": "Whether it is a default built-in template" },
+        "userId": { "type": "string", "description": "The UID of the user who created it, empty for built-ins" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Time of template creation" },
+        "layout": { "type": "object", "description": "Field positioning configurations for fields" }
+      },
+      "required": ["id", "name", "bankName", "country", "widthMm", "heightMm", "layout"]
+    },
+    "PrintedChequeRecord": {
+      "title": "PrintedChequeRecord",
+      "description": "The historical log of printed cheques",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique record identifier" },
+        "templateId": { "type": "string", "description": "Associated cheque template ID" },
+        "templateName": { "type": "string", "description": "Name of the template used" },
+        "date": { "type": "string", "description": "Cheque date" },
+        "beneficiary": { "type": "string", "description": "Name of the payee/beneficiary" },
+        "amountNumber": { "type": "number", "description": "Numerical amount value" },
+        "amountWords": { "type": "string", "description": "Amount spelled out in words" },
+        "currency": { "type": "string", "description": "Currency code (EGP, SAR, etc.)" },
+        "ownerName": { "type": "string", "description": "Payer / Owner / Signed name on the cheque" },
+        "crossLinesText": { "type": "string", "description": "Text displayed inside crossing lines if any" },
+        "custom1Text": { "type": "string", "description": "Additional text field printed" },
+        "printedAt": { "type": "string", "format": "date-time", "description": "Exact printing time" },
+        "userId": { "type": "string", "description": "The UID of the user who owns this history log" }
+      },
+      "required": ["id", "templateId", "templateName", "date", "beneficiary", "amountNumber", "amountWords", "currency", "ownerName", "printedAt"]
+    },
+    "SystemUser": {
+      "title": "SystemUser",
+      "description": "Custom administrator and system users schema for app protection and multi-user login",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique user ID" },
+        "username": { "type": "string", "description": "The username" },
+        "passwordHash": { "type": "string", "description": "Plaintext secret or hashed passcode" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Creation timestamp" }
+      },
+      "required": ["id", "username", "passwordHash", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/templates/{templateId}": {
+      "schema": "ChequeTemplate",
+      "description": "Cheque templates repository"
+    },
+    "/printed_records/{recordId}": {
+      "schema": "PrintedChequeRecord",
+      "description": "Historic logs repository"
+    },
+    "/app_system_users/{userId}": {
+      "schema": "SystemUser",
+      "description": "Registry of custom protected accounts"
+    }
+  }
+}

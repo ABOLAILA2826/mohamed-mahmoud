@@ -1,0 +1,8 @@
+{
+  "name": "برنامج بيرلا لطباعة الشيكات - Perla Cheque Print",
+  "description": "منصة احترافية لطباعة الشيكات البنكية لجميع البنوك مع ميزة سحب وإفلات النصوص، التفقيط التلقائي باللغة العربية، وحفظ النماذج الممسوحة ضوئياً.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
